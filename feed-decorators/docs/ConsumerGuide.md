@@ -83,18 +83,7 @@ To populate **Next Up** when starting a track from a collection and avoid abrupt
   }
   ```
 - **Recommendation Fallback (`upNextFeed`):** Decorate playlist items (or the terminal entry) with `extensions.upNextFeed` (or snake_case `up_next_feed`). Decorating all items ensures queue chaining remains resilient even if the user dynamically reorders tracks or deletes items from the queue.
-- **Object-Driven DataSource:** Both `upNextFeed` and `collection_up_next_feed` can also be Pipes DataSource objects supporting custom mapping, headers, query parameters, or POST body:
-  ```json
-  {
-    "extensions": {
-      "upNextFeed": {
-        "source": "https://api.example.com/recommendations",
-        "mapping": "custom_pipes_mapping",
-        "headers": { "Authorization": "Bearer <token>" }
-      }
-    }
-  }
-  ```
+- **Plain Feed URL Contract:** Pass `upNextFeed` and `collection_up_next_feed` as plain feed URL strings (configuring any auth or profile headers on the DSP endpoint in Zapp Studio) so Mobile, TV, and Web behave consistently.
 - **Client Queue Integration (`queue-action`):**
   1. On direct track start, if `extensions.collection_up_next_feed` is present, `QueueManager` resolves it and sets **Next Up** (`autoItems`), preserving any existing **Next in Queue** (`manualItems`).
   2. When the user starts playing the last entry in the active queue (or a standalone track without `collection_up_next_feed`), `QueueManager` resolves `extensions.upNextFeed` and appends the returned recommendation tracks into **Next Up** without interrupting playback.
