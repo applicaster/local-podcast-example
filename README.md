@@ -49,7 +49,7 @@ Client-to-server and client-to-state mutations use standardized JSON Cloud Event
 
 ### D. Continuous Playback Chaining (`upNextFeed` & `collection_up_next_feed`)
 To prevent playback from stopping when reaching the end of an album, playlist, or standalone track:
-*   **Recommendation Chaining (`upNextFeed`)**: The backend decorates entries with `extensions.upNextFeed = "http://<host>:<port>/media/up-next?seedItemId=<id>"` (or a Pipes DataSource object). Decorating all playlist entries ensures queue chaining remains resilient even if the user dynamically reorders tracks or deletes the tail item in their queue.
+*   **Recommendation Chaining (`upNextFeed`)**: The backend decorates entries with `extensions.upNextFeed = "http://<host>:<port>/media/up-next?seedItemId=<id>"`. Decorating all playlist entries ensures queue chaining remains resilient even if the user dynamically reorders tracks or deletes the tail item in their queue.
 *   **Direct Play Collection Continuation (`collection_up_next_feed`)**: Collection entries also carry `extensions.collection_up_next_feed = "http://<host>:<port>/user/collections/<id>/up-next?afterItemId=<id>"`. When a user starts direct playback of a track inside a collection, the client `queue-action` plugin resolves this feed to populate **Next Up** (`autoItems`) with the remaining collection tracks (padded to 5 items with recommendations when fewer remain).
 *   **Reference Endpoints**: `mock-podcast` provides `GET /user/collections/:id/up-next?afterItemId=<id>` for remaining collection tracks + recommendation padding, and `GET /media/up-next?seedItemId=<id>` returning 5 curated recommendation audio tracks excluding the seed track.
 
