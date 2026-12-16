@@ -13,7 +13,9 @@ export class SystemCollectionEntryBuilder extends EntryBuilder {
       })
       .showToast('Added to queue');
 
-    this.addEntryActionByAlias('add_all_to_queue', actionBuilder, true);
+    this.addEntryActionByAlias('add_all_to_queue', actionBuilder, true, {
+      actionKey: 'add_all_to_queue',
+    });
     return this;
   }
 
@@ -25,7 +27,9 @@ export class SystemCollectionEntryBuilder extends EntryBuilder {
       startPlayback: true,
     });
 
-    this.addEntryActionByAlias('play_all', actionBuilder, true);
+    this.addEntryActionByAlias('play_all', actionBuilder, true, {
+      actionKey: 'play_all',
+    });
     return this;
   }
 
@@ -51,7 +55,9 @@ export class SystemCollectionEntryBuilder extends EntryBuilder {
       },
     });
 
-    this.addEntryActionByAlias('add_to_playlist', actionBuilder, false);
+    this.addEntryActionByAlias('add_to_playlist', actionBuilder, false, {
+      actionKey: 'add_to_playlist',
+    });
     return this;
   }
 }

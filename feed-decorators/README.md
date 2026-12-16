@@ -72,6 +72,27 @@ const queueActions = new ActionsBuilder()
   });
 ```
 
+### Targeted Cell Buttons (`actionKey`, `targetOnly`, `button.plugin_id`)
+```typescript
+// Targetable entry action hidden from overflow menus (`targetOnly: true`)
+entryBuilder.addEntryAction(
+  'Play',
+  'https://cdn.example.com/play.svg',
+  new ActionsBuilder().addAllToQueue({
+    url: 'https://api.example.com/user/collections/col_1',
+    startPlayback: true,
+  }),
+  true,
+  { actionKey: 'play_all', targetOnly: true },
+);
+
+// Delegate a cell button's icon, label, active state, and tap handler to an installed plugin
+entryBuilder.addEntryActionByPluginId('local_storage_favourites_action', {
+  actionKey: 'favorite_item',
+  targetOnly: true,
+});
+```
+
 ---
 
 ## 3. Documentation References

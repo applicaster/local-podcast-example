@@ -62,6 +62,84 @@ Basic actions that can be executed on a cell click and from some other triggers.
 
 ## Generic actions
 
+### Entry Action Targeting (`action_key`, `target_only`, `button.plugin_id`)
+
+Each item inside `entry.extensions.entry_action[]` can declare optional targeting and button presentation fields so Zapp cell buttons can bind directly to a feed action via `entry_action:<action_key>`.
+
+```ts
+type EntryActionButton = {
+  alias?: string;      // Client-resolved label + icon alias (e.g. "play_all", "add_to_queue")
+  title?: string;      // Explicit display label (or use label)
+  label?: string;      // Alias for title
+  iconURL?: string;    // Direct icon URL (https://, http://, or /...)
+  plugin_id?: string;  // Installed client plugin ID for stateful UI actions
+};
+
+type EntryAction = {
+  id?: string;
+  alias?: string;
+  action_key?: string;
+  target_only?: boolean;
+  button?: EntryActionButton;
+  dismiss_on_action?: boolean;
+  actions?: ZappAction[];
+};
+```
+
+| Property | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| **`action_key`** | `string` | No | Any arbitrary string (not a reserved ID) referenced from a Zapp cell button's **Action Identifier** (`entry_action:<action_key>`). Matched after trimming whitespace. |
+| **`target_only`** | `boolean` | No | When `true`, hides this item from default `entry_actions` overflow/right-click menu expansion so it only appears where explicitly targeted. |
+| **`button.alias`** | `string` | No | Client-resolved label and icon alias (for example `"play_all"`, `"add_all_to_queue"`, `"add_to_queue"`). Preferred over hardcoded `title`/`iconURL`. |
+| **`button.plugin_id`** | `string` | No | Installed client plugin identifier (for example `"local_storage_favourites_action"`, `"local_storage_favourites_action_web"`, `"navigation_action"`, `"trailer_action"`). Delegates icon, label, active state, and execution to that plugin. |
+| **`button.title` / `button.label`** | `string` | No | Display label used on cell buttons and as a fallback in the Web popup menu when `button.alias` is omitted. |
+| **`button.iconURL`** | `string` | No | Direct icon URL (`https://`, `http://`, or app-relative `/...`) used on cell buttons and in the Web popup menu when `button.alias` is omitted. |
+
+#### Client Behavior (Mobile & Web)
+- **Explicit targeting:** Configure a cell button with `Custom Action` (`custom_action`) and set `button{1,2,3}_action_identifier` to `entry_action:<action_key>`. If the entry does not declare a matching `action_key`, the button is hidden.
+- **Overflow deduplication:** Active cell buttons promoted via `entry_action:<action_key>` are automatically excluded from wildcard `entry_actions` overflow menus while leaving explicit `entry_action:<key>` menu entries working.
+- **Builder helper (`@lib/feed-decorators`):** Use `addEntryAction(..., { actionKey, targetOnly })`, `addEntryActionByAlias(..., { actionKey, targetOnly })`, or `addEntryActionByPluginId(pluginId, { actionKey, targetOnly })`.
+
+#### Examples
+```json
+{
+  "entry": [
+    {
+      "id": "track-1",
+      "title": "Episode 1",
+      "extensions": {
+        "entry_action": [
+          {
+            "action_key": "play_item",
+            "target_only": true,
+            "button": {
+              "title": "Play",
+              "iconURL": "https://cdn.example.com/icons/play.svg"
+            },
+            "actions": [
+              {
+                "type": "addAllToQueue",
+                "options": {
+                  "url": "https://api.example.com/tracks/track-1.json",
+                  "startPlayback": true
+                }
+              }
+            ]
+          },
+          {
+            "action_key": "favorite_item",
+            "target_only": true,
+            "button": {
+              "plugin_id": "local_storage_favourites_action"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
 ### sendCloudEvent
 
 If `inflateData` is **true**, data params that use **@ syntax** will be inflated.

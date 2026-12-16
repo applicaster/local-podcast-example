@@ -111,3 +111,63 @@ describe('EntryBuilder upNextFeed', () => {
     expect(entry.extensions?.upNextFeed).toEqual(dataSource);
   });
 });
+
+describe('EntryBuilder entry_action targeting (action_key, target_only, button.plugin_id)', () => {
+  it('supports actionKey and targetOnly on addEntryAction and addEntryActionByAlias', () => {
+    const actions = new ActionsBuilder().addToQueue().showToast('Queued');
+    const entry = new EntryBuilder(new ActionsBuilder(), { id: 'track-3' })
+      .addEntryAction(
+        'Play Item',
+        'https://example.com/play.png',
+        actions,
+        true,
+        { actionKey: 'play_item', targetOnly: true },
+      )
+      .addEntryActionByAlias('add_to_queue', actions, true, {
+        actionKey: 'queue_item',
+        targetOnly: false,
+      })
+      .build();
+
+    expect(entry.extensions?.entry_action).toEqual([
+      {
+        action_key: 'play_item',
+        target_only: true,
+        button: {
+          title: 'Play Item',
+          iconURL: 'https://example.com/play.png',
+        },
+        dismiss_on_action: true,
+        actions: actions.build(),
+      },
+      {
+        action_key: 'queue_item',
+        target_only: false,
+        button: {
+          alias: 'add_to_queue',
+        },
+        dismiss_on_action: true,
+        actions: actions.build(),
+      },
+    ]);
+  });
+
+  it('builds a plugin-delegated entry action via addEntryActionByPluginId', () => {
+    const entry = new EntryBuilder(new ActionsBuilder(), { id: 'track-4' })
+      .addEntryActionByPluginId('local_storage_favourites_action', {
+        actionKey: 'favorite_item',
+        targetOnly: true,
+      })
+      .build();
+
+    expect(entry.extensions?.entry_action).toEqual([
+      {
+        action_key: 'favorite_item',
+        target_only: true,
+        button: {
+          plugin_id: 'local_storage_favourites_action',
+        },
+      },
+    ]);
+  });
+});

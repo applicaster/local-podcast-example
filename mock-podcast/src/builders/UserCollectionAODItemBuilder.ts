@@ -30,14 +30,29 @@ export class UserCollectionAODItemBuilder extends EntryBuilder {
       },
     });
 
-    this.addEntryActionByAlias('add_to_playlist', actionBuilder, false);
+    this.addEntryActionByAlias('add_to_playlist', actionBuilder, false, {
+      actionKey: 'add_to_playlist',
+    });
     return this;
   }
 
   addToQueue() {
     const actionBuilder = new ActionsBuilder();
     actionBuilder.addToQueue().showToast('Added to queue');
-    this.addEntryActionByAlias('add_to_queue', actionBuilder, true);
+    this.addEntryActionByAlias('add_to_queue', actionBuilder, true, {
+      actionKey: 'add_to_queue',
+    });
+    return this;
+  }
+
+  addFavoriteButton(
+    pluginId: string = 'local_storage_favourites_action',
+    opts: { actionKey?: string; targetOnly?: boolean } = {
+      actionKey: 'favorite_item',
+      targetOnly: true,
+    },
+  ) {
+    this.addEntryActionByPluginId(pluginId, opts);
     return this;
   }
 

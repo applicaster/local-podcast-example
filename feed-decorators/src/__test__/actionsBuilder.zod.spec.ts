@@ -1,4 +1,4 @@
-import { ActionsBuilder, validateActionPayload } from '../index';
+import { ActionsBuilder, EntryActionSchema, validateActionPayload } from '../index';
 
 describe('toggleStorageFlag action with selector', () => {
   it('should support selector option and validate with Zod', () => {
@@ -194,5 +194,29 @@ describe('ActionsBuilder + Zod validation', () => {
       expect(action.type).toBe('refreshComponent');
       expect(validateActionPayload(action.type, action.options)).toBe(true);
     }
+  });
+
+  it('should validate EntryActionSchema with action_key, target_only, and button.plugin_id', () => {
+    expect(
+      EntryActionSchema.safeParse({
+        action_key: 'play_all',
+        target_only: true,
+        button: {
+          title: 'Play All',
+          iconURL: 'https://example.com/play.svg',
+        },
+        actions: [{ type: 'showToast', options: { message: 'Playing' } }],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      EntryActionSchema.safeParse({
+        action_key: 'favorite_item',
+        target_only: true,
+        button: {
+          plugin_id: 'local_storage_favourites_action',
+        },
+      }).success,
+    ).toBe(true);
   });
 });

@@ -89,6 +89,82 @@ To populate **Next Up** when starting a track from a collection and avoid abrupt
   2. When the user starts playing the last entry in the active queue (or a standalone track without `collection_up_next_feed`), `QueueManager` resolves `extensions.upNextFeed` and appends the returned recommendation tracks into **Next Up** without interrupting playback.
   3. Deduplication ensures each slot only triggers resolution once.
 
+### Pattern F: Cell Action Buttons (`action_key` & `target_only`)
+
+Apps can bind cell buttons directly to items in `entry.extensions.entry_action`. Include an `action_key` on every queue action (`play_all`, `add_all_to_queue`, `play_item`, `add_to_queue`) so the app team can place any of them on a cell button.
+
+```json
+{
+  "id": "col_1",
+  "title": "Album 1",
+  "extensions": {
+    "entry_action": [
+      {
+        "action_key": "play_all",
+        "button": {
+          "alias": "play_all"
+        },
+        "actions": [
+          {
+            "type": "addAllToQueue",
+            "options": {
+              "url": "https://api.example.com/collections/col_1/items.json",
+              "startPlayback": true
+            }
+          }
+        ]
+      },
+      {
+        "action_key": "add_all_to_queue",
+        "button": {
+          "alias": "add_all_to_queue"
+        },
+        "actions": [
+          {
+            "type": "addAllToQueue",
+            "options": {
+              "url": "https://api.example.com/collections/col_1/items.json",
+              "startPlayback": false
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- **Targeting key (`action_key`):** Any arbitrary string (not a reserved ID). It only needs to match the `entry_action:<action_key>` binding configured in Zapp Studio.
+- **Default behavior:** If a cell button targets an `action_key`, the app renders it on that button and hides it from the cell's More menu. If no button targets it, it appears in the More menu as usual.
+- **Optional `target_only: true`:** Use only when an action must never appear in the More menu, even on cells with no button targeting it.
+- **Missing key:** If an entry does not include the `action_key` a button targets, the app hides that button slot.
+- **Button schema (`EntryActionButton`):** Prefer `button.alias` so the client resolves icons and labels, or supply explicit `title`/`label` and `iconURL`. See [`Actions.md`](./Actions.md) for the full `EntryAction` and `EntryActionButton` types.
+
+### Pattern G: Plugin-Backed UI Buttons (`button.plugin_id`)
+
+Use `button.plugin_id` for stateful client UI actions like **favorites** and **downloads**, where the installed plugin owns the label, active/inactive icon state, and tap behavior.
+
+```json
+{
+  "id": "track_1",
+  "title": "Episode 1",
+  "extensions": {
+    "entry_action": [
+      {
+        "action_key": "favorite_item",
+        "target_only": true,
+        "button": {
+          "plugin_id": "local_storage_favourites_action"
+        }
+      }
+    ]
+  }
+}
+```
+
+- **Plugin ID (`button.plugin_id`):** Set the installed plugin ID agreed with the app team (for example, `"local_storage_favourites_action"` on Mobile/TV or `"local_storage_favourites_action_web"` on Web).
+- **Minimal payload:** Omit `button.title`, `button.iconURL`, and `actions` when `button.plugin_id` is set.
+
 ---
 
 ## 3. Quick Reference for Developers
@@ -101,6 +177,8 @@ To populate **Next Up** when starting a track from a collection and avoid abrupt
 | **Play All (Collection)** | N/A (Standard Collection / Feed) | `alias: "play_all"` (`type: "addAllToQueue"`, `startPlayback: true`) | Enqueues all items at top of queue and begins immediate playback of first track. |
 | **Collection Direct-Play Continuation** | `entry.extensions.collection_up_next_feed` | N/A (automatic queue population) | Resolves Pipes feed on track start and populates **Next Up** (`auto`) while keeping **Next in Queue** (`manual`). |
 | **Queue Autoplay / UpNext** | `entry.extensions.upNextFeed` | N/A (Automatic tail-of-queue fetch) | Resolves feed dynamically at queue end and appends recommendation tracks to **Next Up**. |
+| **Targeted Cell Buttons** | `extensions.entry_action[].action_key` (+ optional `target_only`) | Referenced from cell via `entry_action:<action_key>` | Renders button on cell from matched entry action; hides `target_only` and promoted keys from overflow menu. |
+| **Plugin-Backed Entry Button** | `extensions.entry_action[].button.plugin_id` | Client plugin ID (e.g., `local_storage_favourites_action`) | Delegates button label, active/inactive icon, and tap behavior to the named installed plugin. |
 
 ---
 
