@@ -418,10 +418,23 @@ export const ZappActionSchema = z.union([
 ]);
 export type ZappAction = z.infer<typeof ZappActionSchema>;
 
+export const EntryActionButtonSchema = z.object({
+  title: z.string().optional(),
+  label: z.string().optional(),
+  alias: z.string().optional(),
+  iconURL: z.string().optional(),
+  plugin_id: z.string().optional(),
+});
+export type EntryActionButton = z.infer<typeof EntryActionButtonSchema>;
+
 export const EntryActionSchema = z.object({
   id: z.string().optional(),
-  alias: z.string(),
-  actions: z.array(ZappActionSchema),
+  alias: z.string().optional(),
+  action_key: z.string().min(1).optional(),
+  target_only: z.boolean().optional(),
+  button: EntryActionButtonSchema.optional(),
+  dismiss_on_action: z.boolean().optional(),
+  actions: z.array(ZappActionSchema).optional(),
 });
 export type EntryAction = z.infer<typeof EntryActionSchema>;
 

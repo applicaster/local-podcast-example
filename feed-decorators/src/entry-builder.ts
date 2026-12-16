@@ -2,6 +2,16 @@ import { ZappEntry } from './feed-builder';
 import { ActionsBuilder } from './actions-builder';
 
 /**
+ * Optional targeting metadata attached to an `extensions.entry_action` item.
+ */
+export interface EntryActionOptions {
+  /** Stable identifier referenced from a Zapp cell button via `entry_action:<actionKey>`. */
+  actionKey?: string;
+  /** When `true`, hides this action from the wildcard `entry_actions` overflow menu expansion. */
+  targetOnly?: boolean;
+}
+
+/**
  * A generic builder for ZappEntry, allowing strongly-typed semantic action construction
  * through a custom TActionBuilder that extends ActionsBuilder.
  */
@@ -158,6 +168,7 @@ export class EntryBuilder<
     iconURL: string,
     actionBuilder: ActionsBuilder,
     dismissOnAction: boolean = true,
+    opts?: EntryActionOptions,
   ): this {
     const actions = actionBuilder.build();
 
@@ -166,6 +177,10 @@ export class EntryBuilder<
       this.entry.extensions.entry_action = [];
 
     this.entry.extensions.entry_action.push({
+      ...(opts?.actionKey !== undefined ? { action_key: opts.actionKey } : {}),
+      ...(opts?.targetOnly !== undefined
+        ? { target_only: opts.targetOnly }
+        : {}),
       button: {
         title,
         iconURL,
@@ -189,6 +204,7 @@ export class EntryBuilder<
     alias: string,
     actionBuilder: ActionsBuilder,
     dismissOnAction: boolean = true,
+    opts?: EntryActionOptions,
   ): this {
     const actions = actionBuilder.build();
 
@@ -197,11 +213,50 @@ export class EntryBuilder<
       this.entry.extensions.entry_action = [];
 
     this.entry.extensions.entry_action.push({
+      ...(opts?.actionKey !== undefined ? { action_key: opts.actionKey } : {}),
+      ...(opts?.targetOnly !== undefined
+        ? { target_only: opts.targetOnly }
+        : {}),
       button: {
         alias,
       },
       dismiss_on_action: dismissOnAction,
       actions,
+    });
+
+    return this;
+  }
+
+  /**
+   * Delegate an `extensions.entry_action` item's UI (label, icon, active state)
+   * and tap behavior to an installed client action plugin (`button.plugin_id`),
+   * such as `local_storage_favourites_action` or `navigation_action`.
+   */
+  addEntryActionByPluginId(
+    pluginId: string,
+    opts?: EntryActionOptions & {
+      dismissOnAction?: boolean;
+      actionBuilder?: ActionsBuilder;
+    },
+  ): this {
+    if (!this.entry.extensions) this.entry.extensions = {};
+    if (!this.entry.extensions.entry_action)
+      this.entry.extensions.entry_action = [];
+
+    const actions = opts?.actionBuilder?.build();
+
+    this.entry.extensions.entry_action.push({
+      ...(opts?.actionKey !== undefined ? { action_key: opts.actionKey } : {}),
+      ...(opts?.targetOnly !== undefined
+        ? { target_only: opts.targetOnly }
+        : {}),
+      button: {
+        plugin_id: pluginId,
+      },
+      ...(opts?.dismissOnAction !== undefined
+        ? { dismiss_on_action: opts.dismissOnAction }
+        : {}),
+      ...(actions !== undefined ? { actions } : {}),
     });
 
     return this;

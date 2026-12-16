@@ -33,7 +33,9 @@ export class UserCollectionEntryBuilder extends SystemCollectionEntryBuilder {
       },
     });
 
-    this.addEntryActionByAlias('edit', actionBuilder, false);
+    this.addEntryActionByAlias('edit', actionBuilder, false, {
+      actionKey: 'edit',
+    });
     return this;
   }
 
@@ -70,7 +72,9 @@ export class UserCollectionEntryBuilder extends SystemCollectionEntryBuilder {
       ],
     });
 
-    this.addEntryActionByAlias('edit_name', actionBuilder, false);
+    this.addEntryActionByAlias('edit_name', actionBuilder, false, {
+      actionKey: 'edit_name',
+    });
     return this;
   }
 
@@ -95,7 +99,9 @@ export class UserCollectionEntryBuilder extends SystemCollectionEntryBuilder {
       })
       .refreshComponent();
 
-    this.addEntryActionByAlias('delete_collection', actionBuilder, false);
+    this.addEntryActionByAlias('delete_collection', actionBuilder, false, {
+      actionKey: 'delete_collection',
+    });
     return this;
   }
 }
